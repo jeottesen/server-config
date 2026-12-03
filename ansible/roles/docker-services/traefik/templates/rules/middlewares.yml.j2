@@ -124,6 +124,10 @@ http:
       plugin:
         crowdsec-bouncer:
           enabled: true
+          crowdsecAppsecEnabled: true
+          crowdsecAppsecHost: crowdsec:7422
+          crowdsecAppsecFailureBlock: true
+          crowdsecAppsecUnreachableBlock: true
           crowdsecMode: stream 
           crowdsecLapiKeyFile: /run/secrets/crowdsec_bouncer_key
           

@@ -108,7 +108,7 @@ services:
       - --certificatesResolvers.dns-route53.acme.dnsChallenge.resolvers=1.1.1.1:53,1.0.0.1:53
       - --certificatesresolvers.dns-route53.acme.dnschallenge.propagation.delaybeforechecks=90 # To delay DNS check and reduce LE hitrate
       - --experimental.plugins.crowdsec-bouncer.modulename=github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
-      - --experimental.plugins.crowdsec-bouncer.version=v1.7.1
+      - --experimental.plugins.crowdsec-bouncer.version=v1.8.2
 
     networks:
       proxies:
@@ -168,13 +168,11 @@ services:
         target: bouncer_key_traefik
     environment:
       CUSTOM_HOSTNAME: crowdsec
-      COLLECTIONS: "crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/http-dos"
+      COLLECTIONS: "crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/http-dos crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules"
     volumes:
       - $CONTAINER_APPDATA_DIR/crowdsec:/etc/crowdsec
       - $CONTAINER_APPDATA_DIR/traefik/logs:/logs:ro
       - $CONTAINER_APPDATA_DIR/crowdsec-data:/var/lib/crowdsec/data
-
-
 
 
   oauth:
