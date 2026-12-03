@@ -1,38 +1,3 @@
-terraform {
-  required_providers {
-    netbird = {
-      source = "registry.terraform.io/netbirdio/netbird"
-      version = "0.0.11"
-    }
-  }
-  # Run this to init. Only needed on first run or when changed.
-  # `tofu init -backend-config=../garage.s3.tfbackend`
-  backend "s3" {
-    key = "netbird/terraform.tfstate"
-  }
-  encryption {
-    key_provider "pbkdf2" "main" {
-      passphrase = var.state_encryption_passphrase
-    }
-
-    method "aes_gcm" "main" {
-      keys = key_provider.pbkdf2.main
-    }
-
-    state {
-      method = method.aes_gcm.main
-      enforced = true
-    }
-
-    plan {
-      method = method.aes_gcm.main
-    }
-  }
-}
-
-provider "netbird" {
-  token = var.netbird_token_secret
-}
 
 # --- Groups ---
 resource "netbird_group" "k8s_admin_peers" {

@@ -17,10 +17,10 @@ data "talos_image_factory_extensions_versions" "this" {
       "qemu-guest-agent",
       "iscsi-tools",
       "util-linux-tools",
-      "i915",
-      "netbird",
-      "nvidia-open-gpu-kernel-modules-lts",
-      "nvidia-container-toolkit-lts",
+      #"i915",
+      #"netbird",
+      #"nvidia-open-gpu-kernel-modules-lts",
+      #"nvidia-container-toolkit-lts",
     ]
   }
 }
