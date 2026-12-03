@@ -43,7 +43,7 @@ services:
     extends:
       file: common.yml
       service: common-keys-apps-vpn
-    image: lscr.io/linuxserver/qbittorrent
+    image: lscr.io/linuxserver/qbittorrent:5.2.4 # pinned
     container_name: qbt-books
     environment:
       <<: *primary-tz-puid-pgid
