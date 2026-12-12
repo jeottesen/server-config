@@ -114,8 +114,8 @@ Structure: "app of apps" (official ArgoCD term) with one "wrapper chart" per app
   `<app>-svc`, entrypoint `websecure`, host `<sub>.$DOMAIN_NAME`.
 - Middleware chains are defined in the traefik role (`chain-oauth@file`, `chain-no-auth`, ...).
 - Routes to non-Docker hosts are file rules in `files/<host>/appdata/traefik/rules/app-*.yml.j2`.
-- Certificates: Let's Encrypt DNS-01 through Route 53 (`dns-route53`, the default resolver on `websecure`).
-- New subdomain = add it to `sub_domains` in host vars. The ddns-route53 container in `core.yml`
+- Certificates: Let's Encrypt DNS-01 through Cloudflare (`dns-cloudflare`, the default resolver on `websecure`).
+- New subdomain = add it to `sub_domains` in host vars. The ddns-cloudflare container in `core.yml`
   loops over that list to create the A records.
 - Auth: oauth2-proxy (Google, whitelist emails in a secret). Stormfront uses Authelia.
 

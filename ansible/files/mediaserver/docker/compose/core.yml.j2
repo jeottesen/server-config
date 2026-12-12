@@ -59,6 +59,7 @@ services:
     image: traefik:latest
     secrets:
       - crowdsec_bouncer_key
+      - cloudflare_dns_api_token
     command: # CLI arguments
       - --global.checkNewVersion=true
       - --global.sendAnonymousUsage=false
@@ -75,8 +76,7 @@ services:
       - --entrypoints.web.http.redirections.entrypoint.scheme=https
       - --entrypoints.web.http.redirections.entrypoint.permanent=true
       # Allow these IPs to set the X-Forwarded-* headers - Cloudflare IPs: https://www.cloudflare.com/ips/
-      # - --entrypoints.websecure.forwardedHeaders.trustedIPs=173.245.48.0/20,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,141.101.64.0/18,108.162.192.0/18,190.93.240.0/20,188.114.96.0/20,197.234.240.0/22,198.41.128.0/17,162.158.0.0/15,104.16.0.0/13,104.24.0.0/14,172.64.0.0/13,131.0.72.0/22
-      - --entrypoints.websecure.forwardedHeaders.trustedIPs=127.0.0.1/32,192.168.10.0/24,192.168.50.0/24
+      - --entrypoints.websecure.forwardedHeaders.trustedIPs=127.0.0.1/32,192.168.10.0/24,192.168.50.0/24,10.17.100.0/24,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,104.16.0.0/13,104.24.0.0/14,108.162.192.0/18,131.0.72.0/22,141.101.64.0/18,162.158.0.0/15,172.64.0.0/13,173.245.48.0/20,188.114.96.0/20,190.93.240.0/20,197.234.240.0/22,198.41.128.0/17,2400:cb00::/32,2606:4700::/32,2803:f800::/32,2405:b500::/32,2405:8100::/32,2a06:98c0::/29,2c0f:f248::/32
       - --api=true
       - --api.dashboard=true
       - --api.insecure=false
@@ -94,19 +94,17 @@ services:
       - --providers.docker.exposedByDefault=false
       - --providers.docker.network=docker_proxies
       - --entrypoints.websecure.http.tls=true
-      - --entrypoints.websecure.http.tls.options=tls-opts@file
-      # Add route53 as default certresolver for all services. Also enables TLS and no need to specify on individual services
-      - --entrypoints.websecure.http.tls.certresolver=dns-route53
+      - --entrypoints.websecure.http.tls.certresolver=dns-cloudflare
       - --entrypoints.websecure.http.tls.domains[0].main=$DOMAIN_NAME
       - --entrypoints.websecure.http.tls.domains[0].sans=*.$DOMAIN_NAME
       - --providers.file.directory=/rules # Load dynamic configuration from one or more .toml or .yml files in a directory
       - --providers.file.watch=true # Only works on top level files in the rules folder
-      #- --certificatesResolvers.dns-route53.acme.caServer=https://acme-staging-v02.api.letsencrypt.org/directory # LetsEncrypt Staging Server - uncomment when testing
-      - --certificatesResolvers.dns-route53.acme.email=$EMAIL_ADDRESS
-      - --certificatesResolvers.dns-route53.acme.storage=/acme.json
-      - --certificatesResolvers.dns-route53.acme.dnsChallenge.provider=route53
-      - --certificatesResolvers.dns-route53.acme.dnsChallenge.resolvers=1.1.1.1:53,1.0.0.1:53
-      - --certificatesresolvers.dns-route53.acme.dnschallenge.propagation.delaybeforechecks=90 # To delay DNS check and reduce LE hitrate
+      #- --certificatesResolvers.dns-cloudflare.acme.caServer=https://acme-staging-v02.api.letsencrypt.org/directory # LetsEncrypt Staging Server - uncomment when testing
+      - --certificatesResolvers.dns-cloudflare.acme.email=$EMAIL_ADDRESS
+      - --certificatesResolvers.dns-cloudflare.acme.storage=/acme.json
+      - --certificatesResolvers.dns-cloudflare.acme.dnsChallenge.provider=cloudflare
+      - --certificatesResolvers.dns-cloudflare.acme.dnsChallenge.resolvers=1.1.1.1:53,1.0.0.1:53
+      - --certificatesResolvers.dns-cloudflare.acme.dnsChallenge.propagation.delayBeforeChecks=15 # To delay DNS check and reduce LE hitrate
       - --experimental.plugins.crowdsec-bouncer.modulename=github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
       - --experimental.plugins.crowdsec-bouncer.version=v1.8.2
 
@@ -132,10 +130,12 @@ services:
       - $CONTAINER_APPDATA_DIR/traefik/logs:/logs # log directory for traefik and access logs
       - $CONTAINER_APPDATA_DIR/traefik/plugins-local:/plugins-local # traefik plugins
     environment:
-      AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
-      AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
-      AWS_REGION: $AWS_REGION
-      AWS_HOSTED_ZONE_ID: $AWS_HOSTED_ZONE_ID
+      # AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
+      # AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
+      # AWS_REGION: $AWS_REGION
+      # AWS_HOSTED_ZONE_ID: $AWS_HOSTED_ZONE_ID
+      
+      CF_DNS_API_TOKEN_FILE: /run/secrets/cloudflare_dns_api_token
     labels:
       #- "autoheal=true"
       - "traefik.enable=true"
@@ -143,7 +143,7 @@ services:
       - "traefik.http.routers.traefik-rtr.entrypoints=websecure"
       - "traefik.http.routers.traefik-rtr.rule=Host(`traefik.$DOMAIN_NAME`)"
       - "traefik.http.routers.traefik-rtr.tls=true"
-      - "traefik.http.routers.traefik-rtr.tls.certresolver=dns-route53"
+      - "traefik.http.routers.traefik-rtr.tls.certresolver=dns-cloudflare"
       - "traefik.http.routers.traefik-rtr.tls.domains[0].main=$DOMAIN_NAME"
       - "traefik.http.routers.traefik-rtr.tls.domains[0].sans=*.$DOMAIN_NAME,*.qbt.$DOMAIN_NAME"
       ## Services - API
@@ -173,6 +173,21 @@ services:
       - $CONTAINER_APPDATA_DIR/crowdsec:/etc/crowdsec
       - $CONTAINER_APPDATA_DIR/traefik/logs:/logs:ro
       - $CONTAINER_APPDATA_DIR/crowdsec-data:/var/lib/crowdsec/data
+
+  cloudflared:
+    extends:
+      file: common.yml
+      service: common-keys-core
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared
+    depends_on:
+      - traefik
+    secrets:
+      - cloudflared_tunnel_token
+    command: tunnel --no-autoupdate run --token-file /run/secrets/cloudflared_tunnel_token
+    networks:
+      proxies:
+        ipv4_address: 10.17.100.201
 
 
   oauth:
@@ -225,29 +240,6 @@ services:
       - "traefik.http.routers.oauth-rtr.service=oauth-svc"
       - "traefik.http.services.oauth-svc.loadbalancer.server.port=4181"
   
-  ddns-route53:
-    extends:
-      file: common.yml
-      service: common-keys-core
-    image: crazymax/ddns-route53:latest
-    container_name: ddns-route53
-    environment:
-      <<: *default-tz-puid-pgid
-      SCHEDULE: "*/30 * * * *"
-      LOG_LEVEL: info
-      LOG_JSON: "false"
-      DDNSR53_CREDENTIALS_ACCESSKEYID: $AWS_ACCESS_KEY_ID
-      DDNSR53_CREDENTIALS_SECRETACCESSKEY: $AWS_SECRET_ACCESS_KEY
-      DDNSR53_ROUTE53_HOSTEDZONEID: $AWS_HOSTED_ZONE_ID
-      DDNSR53_ROUTE53_RECORDSSET_0_NAME: $DOMAIN_NAME
-      DDNSR53_ROUTE53_RECORDSSET_0_TYPE: A
-      DDNSR53_ROUTE53_RECORDSSET_0_TTL: 300
-{% for sub in sub_domains %}
-      DDNSR53_ROUTE53_RECORDSSET_{{ loop.index }}_NAME: "{{ sub }}.$DOMAIN_NAME"
-      DDNSR53_ROUTE53_RECORDSSET_{{ loop.index }}_TYPE: A
-      DDNSR53_ROUTE53_RECORDSSET_{{ loop.index }}_TTL: 300
-{% endfor %}
-
   # Traefik Whoami - a simple page to help debug headers and routing
   # whoami:
   #   extends:
@@ -421,3 +413,7 @@ secrets:
     file: ../secrets/oauth_whitelist_emails.txt
   crowdsec_bouncer_key:
     file: ../secrets/crowdsec_bouncer_key.txt
+  cloudflared_tunnel_token:
+    file: ../secrets/cloudflared_tunnel_token.txt
+  cloudflare_dns_api_token:
+    file: ../secrets/cloudflare_dns_api_token.txt
