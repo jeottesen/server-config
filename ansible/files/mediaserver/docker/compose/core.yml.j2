@@ -57,6 +57,11 @@ services:
       - no-new-privileges:true
     container_name: traefik
     image: traefik:latest
+    depends_on:
+      crowdsec:
+        condition: service_healthy
+      cloudflared:
+        condition: service_started
     secrets:
       - crowdsec_bouncer_key
       - cloudflare_dns_api_token
@@ -153,7 +158,13 @@ services:
       #- "traefik.http.routers.traefik-rtr.middlewares=chain-auth-basic@file" # For Basic HTTP Authentication      
       - "traefik.http.routers.traefik-rtr.middlewares=chain-oauth-admin@file" # For Google OAuth
       #- "traefik.http.routers.traefik-rtr.middlewares=chain-authelia@file" # For Authelia Authentication
-  
+    healthcheck:
+      # Uses Traefik's built-in CLI healthcheck (requires --ping=true in Traefik static config)
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
   
   crowdsec:
     extends:
@@ -161,8 +172,6 @@ services:
       service: common-keys-core
     image: crowdsecurity/crowdsec
     container_name: crowdsec
-    depends_on:
-      - traefik
     secrets:
       - source: crowdsec_bouncer_key
         target: bouncer_key_traefik
@@ -173,6 +182,11 @@ services:
       - $CONTAINER_APPDATA_DIR/crowdsec:/etc/crowdsec
       - $CONTAINER_APPDATA_DIR/traefik/logs:/logs:ro
       - $CONTAINER_APPDATA_DIR/crowdsec-data:/var/lib/crowdsec/data
+    healthcheck:
+      test: ["CMD", "cscli", "lapi", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   cloudflared:
     extends:
@@ -180,8 +194,6 @@ services:
       service: common-keys-core
     image: cloudflare/cloudflared:latest
     container_name: cloudflared
-    depends_on:
-      - traefik
     secrets:
       - cloudflared_tunnel_token
     command: tunnel --no-autoupdate run --token-file /run/secrets/cloudflared_tunnel_token

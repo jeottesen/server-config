@@ -1,0 +1,8 @@
+name: custom/media-apps-whitelist
+description: "Whitelist rapid frontend API calls for Organizr and Ombi"
+filter: "evt.Meta.service == 'http' && evt.Meta.log_type == 'http_access-log'"
+whitelist:
+  reason: "Frontend API polling and search lookups"
+  expression:
+    - "evt.Meta.target_fqdn == '{{ domain_name }}' && evt.Meta.http_path startsWith '/api/v2/'"
+    - "evt.Meta.target_fqdn == 'ombi.{{ domain_name }}' && evt.Meta.http_path startsWith '/api/'"
