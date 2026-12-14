@@ -1,20 +1,34 @@
 # server-config
 
-The server configurations that I use. Serves a variety of services running in docker compose and reverse proxied through traefik. Servers are provisioned and configured using ansible. Currently working on transitioning some of the services to kubernetes and deploying them with argocd.
+Infrastructure as code for my homelab. OpenTofu builds a three-node Talos Linux Kubernetes cluster on Proxmox, and Argo CD deploys the cluster's apps from this repo (GitOps). Ansible configures the hypervisors and the remaining Docker Compose hosts: a NAS-based media stack behind a Traefik edge, and a sandbox VM for a coding agent. Secrets stay out of plain text through Ansible Vault, Sealed Secrets, Bitwarden lookups and encrypted OpenTofu state. Moving the Compose services onto the cluster is in progress.
 
-## Ansible Commands
+```mermaid
+flowchart TB
+    tofu["OpenTofu + Ansible<br/>(admin workstation)"]
+    web["Internet"]
 
-Command to install ansible requirements:
-`ansible-galaxy collection install -r requirements.yml`
+    subgraph mini1["pve-mini-01"]
+        cp1["k8s-cp-01 (Talos)"]
+    end
+    subgraph mini2["pve-mini-02"]
+        cp2["k8s-cp-02 (Talos)"]
+    end
+    subgraph dev["pve-dev"]
+        cp3["k8s-cp-03 (Talos)"]
+        devbox["devbox: agent sandbox, GPU"]
+    end
+    subgraph nas["NAS"]
+        garage["Garage S3: tofu state, backups"]
+        compose["Docker Compose: Traefik, CrowdSec,<br/> media apps"]
+    end
 
-Command to initialize a server:
+    apps["Cluster apps via Argo CD: Cilium, Traefik,<br/>cert-manager, Sealed Secrets, NetBird operator, ARC runners"]
 
-`ansible-playbook setup-common.yml -l stormfront -e "ansible_user=debian" -k`
-
-## First Time Server Setup
-
-Set `ansible_become_method='su'` in `hosts.ini`.
-run the playbook command with the `--ask-pass` flag.
+    tofu -->|"provisions"| mini1 & mini2 & dev
+    tofu -->|"encrypted state"| garage
+    cp1 & cp2 & cp3 --- apps
+    web -->|"tunnel"| compose
+```
 
 ## References
 
