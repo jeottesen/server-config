@@ -1,5 +1,16 @@
 # Command Reference
 
+## Ansible
+
+Run everything from the `ansible/` folder.
+
+- Install the collections and roles: `ansible-galaxy install -r requirements.yml`
+- Initialize a server: `ansible-playbook setup-common.yml -l stormfront -e "ansible_user=debian" -k`
+
+### First time server setup
+
+Set `ansible_become_method='su'` in `hosts.yml`, and run the playbook command with the `--ask-pass` flag.
+
 ## Tofu
 
 Three separate roots, each with its own state. Apply in this order:
@@ -49,7 +60,6 @@ Re-render it from `k8s-apps/cilium`:
 | `-20` | operators that provide CRDs for other apps | arc-controller, netbird-operator |
 | `-10` | apps that consume those CRDs | arc-runners |
 | `0` (no annotation) | ordinary apps | whoami and anything new |
-
 
 ## Kubernetes
 
