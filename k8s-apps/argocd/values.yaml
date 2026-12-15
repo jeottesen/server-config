@@ -1,25 +1,26 @@
 #Argo CD Values
-server:
-  service:
-    type: NodePort
-    nodePortHttp: 30080
-configs:
-  # Enable the health assessment of applications
-  cm:
-    resource.customizations.health.argoproj.io_Application: |
-      hs = {}
-      hs.status = "Progressing"
-      hs.message = ""
-      if obj.status ~= nil then
-        if obj.status.health ~= nil then
-          hs.status = obj.status.health.status
-          if obj.status.health.message ~= nil then
-            hs.message = obj.status.health.message
+argocd:
+  server:
+    service:
+      type: NodePort
+      nodePortHttp: 30080
+  configs:
+    # Enable the health assessment of applications
+    cm:
+      resource.customizations.health.argoproj.io_Application: |
+        hs = {}
+        hs.status = "Progressing"
+        hs.message = ""
+        if obj.status ~= nil then
+          if obj.status.health ~= nil then
+            hs.status = obj.status.health.status
+            if obj.status.health.message ~= nil then
+              hs.message = obj.status.health.message
+            end
           end
         end
-      end
-      return hs      
+        return hs      
 
-  # Patching the TLS because we want our SSL termination to happen on Ingress Gateway level
-  params:
-    server.insecure: true
+    # Patching the TLS because we want our SSL termination to happen on Ingress Gateway level
+    params:
+      server.insecure: true
