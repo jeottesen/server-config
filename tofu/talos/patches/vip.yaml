@@ -1,0 +1,5 @@
+# Shared API address, held by one control plane node at a time
+apiVersion: v1alpha1
+kind: Layer2VIPConfig
+name: ${vip}
+link: eth0

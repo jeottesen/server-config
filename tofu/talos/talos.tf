@@ -39,63 +39,10 @@ data "talos_machine_configuration" "controlplane" {
   kubernetes_version = local.kubernetes_version
 
   config_patches = [
-    # Update the modern unattended installation config with the Factory Image URL
-    yamlencode({
-      installer = {
-        image = local.talos_installer
-      }
-      provisioning = {
-        diskSelector = {
-          match = "system_disk"
-        }
-      }
-      apiVersion = "v1alpha1"
-      kind       = "UnattendedInstallConfig"
-    }),
-
-    # Talos 1.14 generates a KubeNodeConfig with a control-plane NoSchedule taint.
-    # Delete just that taint to make the nodes schedulable. Can't use the legacy
-    # cluster.allowSchedulingOnControlPlanes field, because it conflicts with
-    # KubeNodeConfig ("already set in v1alpha1 config").
-
-    # https://docs.siderolabs.com/talos/v1.14/deploy-and-manage-workloads/workloads-on-controlplane
-    yamlencode({
-      apiVersion = "v1alpha1"
-      kind       = "KubeNodeConfig"
-      labels = {
-        "node.kubernetes.io/exclude-from-external-load-balancers" = {
-          "$patch" = "delete"
-        }
-      }
-      taints = {
-        "node-role.kubernetes.io/control-plane" = {
-          "$patch" = "delete"
-        }
-      }
-    }),
-
-    # Shared API address, held by one control plane node at a time
-    yamlencode({
-      apiVersion = "v1alpha1"
-      kind       = "Layer2VIPConfig"
-      name       = local.cluster_vip
-      link       = "eth0"
-    }),
-
-    # Cilium replaces Flannel and kube-proxy. Deleting the Flannel document stops Talos
-    # from deploying it, and disabling kube-proxy lets Cilium handle Services (via KubePrism).
-    # https://docs.siderolabs.com/kubernetes-guides/cni/deploying-cilium
-    yamlencode({
-      apiVersion = "v1alpha1"
-      kind       = "KubeFlannelCNIConfig"
-      "$patch"   = "delete"
-    }),
-
-    yamlencode({
-      apiVersion = "v1alpha1"
-      kind       = "KubeProxyConfig"
-      enabled    = false
-    }),
+    templatefile("${path.module}/patches/install.yaml", { installer = local.talos_installer }),
+    file("${path.module}/patches/scheduling.yaml"),
+    templatefile("${path.module}/patches/vip.yaml", { vip = local.cluster_vip }),
+    file("${path.module}/patches/cilium.yaml"),
 
     # Cilium is applied by Talos at bootstrap, because nodes can't go Ready (and Argo
     # can't run) without a CNI. Argo CD adopts it afterwards from k8s-apps/cilium.
@@ -108,43 +55,9 @@ data "talos_machine_configuration" "controlplane" {
       manifest   = file("${path.module}/cilium-manifest.yaml")
     }),
 
-    # The 100 GB data disk, mounted at /var/mnt/longhorn for Longhorn later
-    yamlencode({
-      apiVersion = "v1alpha1"
-      kind       = "UserVolumeConfig"
-      name       = "longhorn"
-      provisioning = {
-        diskSelector = {
-          match = "!system_disk && disk.size >= 95u * GiB && disk.size <= 105u * GiB"
-        }
-        minSize = "90GiB"
-        grow    = true
-      }
-    }),
-
-     # Swap on the small extra disk (the system disk is excluded, and Longhorn's disk is over 50 GB)
-    yamlencode({
-      apiVersion = "v1alpha1"
-      kind       = "SwapVolumeConfig"
-      name       = "swap1"
-      provisioning = {
-        diskSelector = {
-          match = "!system_disk && disk.size >= 3500u * MiB && disk.size <= 6000u * MiB"
-        }
-        maxSize = "4GiB"
-      }
-    }),
-
-    # Let pods use swap (without this only the host can)
-    yamlencode({
-      apiVersion = "v1alpha1"
-      kind       = "KubeletConfig"
-      config = {
-        memorySwap = {
-          swapBehavior = "LimitedSwap"
-        }
-      }
-    }),
+    file("${path.module}/patches/longhorn.yaml"),
+    file("${path.module}/patches/swap.yaml"),
+    file("${path.module}/patches/kubelet.yaml")
   ]
 }
 

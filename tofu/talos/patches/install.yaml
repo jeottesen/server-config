@@ -1,0 +1,7 @@
+installer:
+  image: ${installer}
+provisioning:
+  diskSelector:
+    match: system_disk
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig

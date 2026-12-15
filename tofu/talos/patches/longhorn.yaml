@@ -1,0 +1,9 @@
+# The 256 GB data disk, mounted at /var/mnt/longhorn for Longhorn
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: longhorn
+provisioning:
+  diskSelector:
+    match: "!system_disk && disk.size >= 250u * GiB && disk.size <= 260u * GiB"
+  minSize: 240GiB
+  grow: true

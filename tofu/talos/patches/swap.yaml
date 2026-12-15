@@ -1,0 +1,8 @@
+# Swap on the small extra disk (the system disk is excluded, and Longhorn's disk is over 50 GB)
+apiVersion: v1alpha1
+kind: SwapVolumeConfig
+name: swap1
+provisioning:
+  diskSelector:
+    match: "!system_disk && disk.size >= 3500u * MiB && disk.size <= 6000u * MiB"
+  maxSize: 4GiB

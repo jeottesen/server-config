@@ -1,0 +1,19 @@
+# Kubelet settings use the v1alpha1 machine block, because extraMounts has no document
+# form in Talos 1.14 and a machine.kubelet block can't coexist with a KubeletConfig
+# document. rshared lets mounts Longhorn makes show up on the host. extraConfig carries
+# the pod swap setting; the seccomp default is what the deleted document set.
+machine:
+  kubelet:
+    defaultRuntimeSeccompProfileEnabled: true
+    extraMounts:
+      - destination: /var/mnt/longhorn
+        type: bind
+        source: /var/mnt/longhorn
+        options: [bind, rshared, rw]
+    extraConfig:
+      memorySwap:
+        swapBehavior: LimitedSwap
+---
+apiVersion: v1alpha1
+kind: KubeletConfig
+$patch: delete
