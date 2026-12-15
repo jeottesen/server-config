@@ -1,4 +1,8 @@
 cilium:
+  # Set only by bootstrap/init.sh: skips the CRs in templates/, whose CRDs the Cilium operator
+  # creates after it starts. Argo CD applies them on its first sync.
+  bootstrap: false
+
   # Talos requirements: https://docs.siderolabs.com/kubernetes-guides/cni/deploying-cilium
   ipam:
     mode: kubernetes
@@ -33,7 +37,7 @@ cilium:
         - SYS_ADMIN
         - SYS_RESOURCE
 
-  # LoadBalancer IPs on the LAN (Phase B adds the pool and policy)
+  # LoadBalancer IPs on the LAN
   l2announcements:
     enabled: true
   # L2 announcements renew a Kubernetes lease per Service, so give the agent more API headroom

@@ -43,18 +43,6 @@ data "talos_machine_configuration" "controlplane" {
     file("${path.module}/patches/scheduling.yaml"),
     templatefile("${path.module}/patches/vip.yaml", { vip = local.cluster_vip }),
     file("${path.module}/patches/cilium.yaml"),
-
-    # Cilium is applied by Talos at bootstrap, because nodes can't go Ready (and Argo
-    # can't run) without a CNI. Argo CD adopts it afterwards from k8s-apps/cilium.
-    # Talos only creates these objects, it never updates or deletes them.
-    # Rendered with: helm template cilium . -n kube-system > ../../tofu/talos/cilium-manifest.yaml
-    yamlencode({
-      apiVersion = "v1alpha1"
-      kind       = "KubeInlineManifestConfig"
-      name       = "cilium"
-      manifest   = file("${path.module}/cilium-manifest.yaml")
-    }),
-
     file("${path.module}/patches/longhorn.yaml"),
     file("${path.module}/patches/swap.yaml"),
     file("${path.module}/patches/kubelet.yaml")

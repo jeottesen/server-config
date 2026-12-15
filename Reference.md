@@ -35,7 +35,7 @@ Run these in `tofu/talos/`:
 ### Cluster bootstrap
 
 After `tofu apply` in `tofu/talos/` and exporting the kubeconfig, run `cluster-bootstrap.sh`. It
-installs Argo CD from the versions and values in `k8s-apps/`, then creates the root
+installs Cilium and Argo CD from the versions and values in `k8s-apps/`, then creates the root
 application from `argocd/apps/homelab-app.yaml`. Needs `helm`, `kubectl` and `yq`.
 
 ## Argo CD
