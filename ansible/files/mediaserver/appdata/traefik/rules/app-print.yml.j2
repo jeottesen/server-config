@@ -1,16 +1,43 @@
 http:
   routers:
+    # Higher-priority router that blocks Mainsail's Service Worker from installing
+    print-block-sw-rtr:
+      tls: "true"
+      rule: "Host(`print.{{ domain_name }}`) && PathRegexp(`^/(service-worker|sw)\\.js$`)"
+      entryPoints:
+        - websecure
+      priority: 100
+      middlewares:
+        - print-block-sw
+      service: print-svc
+
+    # Main router: Enforces OAuth and prevents HTML/asset caching
     print-rtr:
       tls: "true"
       rule: "Host(`print.{{ domain_name }}`)"
       entryPoints:
         - websecure
+      priority: 10
       middlewares:
         - chain-oauth
+        - print-no-cache
       service: print-svc
+
+  middlewares:
+    print-no-cache:
+      headers:
+        customResponseHeaders:
+          Cache-Control: "no-store, no-cache, must-revalidate, proxy-revalidate"
+          Pragma: "no-cache"
+          Expires: "0"
+
+    # Rewrites /service-worker.js to a nonexistent path so Traefik returns a clean 404
+    print-block-sw:
+      replacePath:
+        path: "/service-worker-disabled"
+
   services:
     print-svc:
       loadBalancer:
         servers:
           - url: "http://printer-pi.samurai:81"
-  
