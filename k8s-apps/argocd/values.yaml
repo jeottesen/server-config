@@ -1,5 +1,5 @@
 #Argo CD Values
-argocd:
+argo-cd:
   server:
     service:
       type: NodePort
