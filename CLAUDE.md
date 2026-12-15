@@ -30,7 +30,7 @@
 
 Structure: "app of apps" (official ArgoCD term) with one "wrapper chart" per app (informal term).
 
-- `argocd/bootstrap/` — one-time manual bootstrap: installs ArgoCD and the root Application.
+- `cluster-bootstrap.sh` — one-time manual bootstrap: installs ArgoCD from the versions and values in `k8s-apps/`, then the root application from `argocd/apps/homelab-app.yaml`.
 - `argocd/apps/*.yaml` — one ArgoCD Application per app, each pointing at `k8s-apps/<name>`.
   The root Application watches this folder. Ordering between apps uses
   `argocd.argoproj.io/sync-wave` (e.g. cert-manager `-1`, traefik `1`).

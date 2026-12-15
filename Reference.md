@@ -32,12 +32,11 @@ Run these in `tofu/talos/`:
 - `tofu output -raw kubeconfig > ~/.kube/config`
 - `tofu output -raw talosconfig > ~/.talos/config`
 
-### Cilium manifest
+### Cluster bootstrap
 
-Talos applies Cilium at bootstrap from `tofu/talos/cilium-manifest.yaml` (gitignored).
-Re-render it from `k8s-apps/cilium`:
-
-- `helm template cilium . -n kube-system > ../../tofu/talos/cilium-manifest.yaml`
+After `tofu apply` in `tofu/talos/` and exporting the kubeconfig, run `cluster-bootstrap.sh`. It
+installs Argo CD from the versions and values in `k8s-apps/`, then creates the root
+application from `argocd/apps/homelab-app.yaml`. Needs `helm`, `kubectl` and `yq`.
 
 ## Argo CD
 
