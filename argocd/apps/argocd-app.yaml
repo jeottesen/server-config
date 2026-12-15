@@ -1,20 +1,23 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: argocd-ingress
+  name: argocd
   namespace: argocd
 spec:
   project: default
   source:
     repoURL: 'https://github.com/jeottesen/server-config.git'
-    path: k8s-apps/argocd
     targetRevision: HEAD
+    path: "k8s-apps/argocd"
   destination:
     name: in-cluster
     namespace: argocd
   syncPolicy:
     automated:
-      prune: true
+      # No pruning: Argo CD must not delete its own CRDs or itself
+      prune: false
       selfHeal: true
     syncOptions:
       - RespectIgnoreDifferences=true
+      # Same as the Cilium app: avoids the annotation size limit on large objects
+      - ServerSideApply=true
