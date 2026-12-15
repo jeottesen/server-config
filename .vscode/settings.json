@@ -1,11 +1,34 @@
 {
-    "editor.tabSize": 2,
-    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
-    "terminal.integrated.env.linux": {
-        "PATH": "${workspaceFolder}/.venv/bin:${env:PATH}"
-    },
-    "ansible.python.interpreterPath": "${workspaceFolder}/.venv/bin/python",
-    "python-envs.defaultEnvManager": "ms-python.python:venv",
-    "ansible.validation.lint.autoFixOnSave": false,
-    "ansible.validation.lint.arguments": "--write",
+  "editor.tabSize": 2,
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
+  "mise.configureExtensionsAutomatically": true,
+  "mise.configureExtensionsIncludeGlobalTools": false,
+  "ansible.ansible.path": "${workspaceFolder}/.venv/bin/ansible",
+  "ansible.validation.lint.path": "${workspaceFolder}/.venv/bin/ansible-lint",
+  "ansible.python.interpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "ansible.validation.lint.autoFixOnSave": false,
+  "ansible.validation.lint.arguments": "--write",
+  "files.associations": {
+    // OpenTofu: route .tf and .tfvars to opentofu instead of terraform
+    "*.tf": "opentofu",
+    "*.tfvars": "opentofu-vars",
+    "*.tofu": "opentofu",
+    "*.tofu.json": "opentofu",
+
+    // Ansible: map standard Ansible directories & playbooks to the ansible language server
+    "**/ansible/**/*.yml": "ansible",
+    "**/ansible/**/*.yaml": "ansible",
+
+    // Jinja2: keep .j2 templates syntax-highlighted with wholroyd.jinja
+    "*.j2": "jinja",
+    "*.yaml.j2": "jinja-yaml",
+    "*.yml.j2": "jinja-yaml"
+  },
+  "remote.autoForwardPorts": false,
+  "remote.restoreForwardedPorts": false,
+  "remote.portsAttributes": {
+    "*": {
+      "onAutoForward": "ignore"
+    }
+  }
 }

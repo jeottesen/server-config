@@ -1,5 +1,20 @@
 # Command Reference
 
+## Mise
+
+All commands are preceded by mise run.
+Setup Reference: [shell-setup](https://mise.jdx.dev/shell-setup.html)
+
+- `mise install`
+- `mise run init`
+
+## rbw
+
+mise uses rbw to get passwords from bitwarden
+
+- install deps: `sudo apt-get update && sudo apt-get install -y pinentry-curses`
+- install rbw: `mise use -g github:doy/rbw`
+
 ## Ansible
 
 Run everything from the `ansible/` folder.

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#MISE description="Unlock Bitwarden and run OpenTofu with ephemeral credentials"
+set -euo pipefail
+
+rbw unlock
+rbw sync
+
+export BITWARDENCLI_APPDATA_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/bitwarden-tofu"
+export TF_VAR_state_passphrase="$(rbw get 'Tofu State Encryption')"
+export BW_CLIENTID="$(rbw get --field username 'Vault API')"
+export BW_CLIENTSECRET="$(rbw get 'Vault API')"
+export BW_PASSWORD="$(rbw get 'Vault')"
+
+exec tofu "$@"

@@ -1,54 +1,12 @@
+// See https://go.microsoft.com/fwlink/?LinkId=733558
+// for the documentation about the tasks.json format
 {
-  // See https://go.microsoft.com/fwlink/?LinkId=733558
-  // for the documentation about the tasks.json format
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Ansible: Run nas - Tag: docker-compose",
+      "label": "Ansible: Vault Edit Current File",
       "type": "shell",
-      "command": "source ${workspaceFolder}/.venv/bin/activate && ansible-playbook setup-nas.yml --tag docker-compose",
-      "group": {
-        "kind": "build"
-      },
-      "options": {
-        "cwd": "${workspaceFolder}/ansible"
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "Ansible: Run nas - Tag: docker-compose, Skip-Tag: compose-setup",
-      "type": "shell",
-      "command": "source ${workspaceFolder}/.venv/bin/activate && ansible-playbook setup-nas.yml --skip-tag compose-setup --tag docker-compose",
-      "group": {
-        "kind": "build"
-      },"options": {
-        "env": {
-          "VIRTUAL_ENV": "${workspaceFolder}/venv"
-        },
-        "cwd": "${workspaceFolder}/ansible"
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "Ansible: Run rakugo - Tag: docker-compose",
-      "type": "shell",
-      "command": "source ${workspaceFolder}/.venv/bin/activate && ansible-playbook setup-rakugo.yml --tag docker-compose",
-      "group": {
-        "kind": "build"
-      },"options": {
-        "cwd": "${workspaceFolder}/ansible"
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "Ansible: Run rakugo - Tag: docker-compose, Skip-Tag: compose-setup",
-      "type": "shell",
-      "command": "source ${workspaceFolder}/.venv/bin/activate && ansible-playbook setup-rakugo.yml --skip-tag compose-setup --tag docker-compose",
-      "group": {
-        "kind": "build"
-      },"options": {
-        "cwd": "${workspaceFolder}/ansible"
-      },
+      "command": "EDITOR='code --wait' mise run ansible vault edit \"${file}\"",
       "problemMatcher": []
     }
   ]

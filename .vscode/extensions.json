@@ -1,10 +1,18 @@
 {
   "recommendations": [
     "wholroyd.jinja",
+    "hverlin.mise-vscode",
+    "tamasfe.even-better-toml",
+    "opentofu.vscode-opentofu",
     "redhat.ansible",
-    "dhoeric.ansible-vault",
     "redhat.vscode-yaml",
-    "redhat.vscode-xml",
-    "4ops.terraform"
+    "redhat.vscode-xml"
+  ],
+  "unwantedRecommendations": [
+    "hashicorp.terraform",
+    "ms-azuretools.vscode-azureterraform",
+    "4ops.terraform",
+    "ms-python.python",
+    "ms-python.vscode-python-envs"
   ]
 }

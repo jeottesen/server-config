@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+#MISE description="Unlock Bitwarden and run mise-managed Ansible with ephemeral Vault password"
+set -euo pipefail
+
+rbw unlock
+rbw sync
+
+# Fetch the password once into memory
+VAULT_PASS="$(rbw get 'Ansible Vault')"
+export VAULT_PASS
+
+# Open an inherited file descriptor (FD 3) so it survives across exec into Python
+exec 3<<<"$VAULT_PASS"
+export ANSIBLE_VAULT_PASSWORD_FILE=/dev/fd/3
+
+# Route to ansible-<subcommand> if it exists in mise's PATH, otherwise run ansible
+if [[ $# -gt 0 ]] && command -v "ansible-$1" >/dev/null 2>&1; then
+  SUBCMD="ansible-$1"
+  shift
+  exec "$SUBCMD" "$@"
+else
+  exec ansible "$@"
+fi

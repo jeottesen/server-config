@@ -51,9 +51,48 @@ override.tf.json
 .terraformrc
 terraform.rc
 
-cilium-manifest.yaml
-
+# Helm
+# Packaged Helm charts
 *.lock
 *.tgz
+*.tgz.prov
+
+# Downloaded chart dependencies (rebuilt via `helm dependency build` using Chart.lock)
+**/charts/*.tgz
+**/charts/*/
+# Keep local, non-packaged subcharts if you maintain them in-repo:
+# !**/charts/my-local-subchart/
+
+# Temporary build & test artifacts
+.history/
+tmpcharts/
+*.tmp
+*.bak
+
+# Local value overrides & unencrypted secrets
+values.local.yaml
+values.*.local.yaml
+*secret*.yaml
+!**/templates/*secret*.yaml
+*.dec.yaml
 
 .bitwarden/
+
+# Mise
+# https://mise.jdx.dev/configuration.html
+# https://mise.jdx.dev/configuration/environments.html
+.mise.*.local.toml
+.mise.local.toml
+mise.*.local.toml
+mise.local.toml
+**/.mise/*.local.toml
+**/mise/*.local.toml
+**/mise/conf.d/*.local.toml
+
+# https://mise.jdx.dev/dev-tools/mise-lock.html#local-lockfiles
+# https://mise.jdx.dev/dev-tools/mise-lock.html#environment-specific-lockfiles
+mise.local.lock
+mise.*.local.lock
+
+# https://mise.jdx.dev/configuration.html#tool-versions
+#.tool-versions
