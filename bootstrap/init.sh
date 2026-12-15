@@ -17,6 +17,6 @@ helm install argocd -n argocd argo/argo-cd -f values.yaml
 
 # Create the app of apps
 echo "Creating the app of apps..."
-kubectl apply -f manifests/application.yaml 
+kubectl apply -f argocd/apps/homelab-app.yaml 
 
 # kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 --decode

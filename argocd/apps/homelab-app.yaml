@@ -1,3 +1,5 @@
+# The root Application: it watches this folder, including this file, so it manages itself.
+# bootstrap/init.sh applies it once; after that Argo CD keeps it in step with git.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
