@@ -4,8 +4,9 @@ kind: CiliumLoadBalancerIPPool
 metadata:
   name: lan-pool
   annotations:
-    # The CRDs are registered by the Cilium operator, so apply after it is healthy
-    argocd.argoproj.io/sync-wave: "-51"
+    # Wave within the cilium app's own sync (not the app ordering in argocd/apps/):
+    # 1 = after the operator (wave 0) is healthy, so its CRDs exist
+    argocd.argoproj.io/sync-wave: "1"
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
   blocks:
@@ -17,7 +18,7 @@ kind: CiliumL2AnnouncementPolicy
 metadata:
   name: lan-l2
   annotations:
-    argocd.argoproj.io/sync-wave: "-51"
+    argocd.argoproj.io/sync-wave: "1"
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
   interfaces:
