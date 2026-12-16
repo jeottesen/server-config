@@ -86,7 +86,7 @@ Structure: "app of apps" (official ArgoCD term) with one "wrapper chart" per app
   - `docker-compose`: the whole role;
   - `compose-setup`: secrets + appdata only, so `--tag docker-compose --skip-tag compose-setup`
     re-renders compose files and restarts without touching appdata.
-  - Typical run: `ansible-playbook setup-nas.yml --tag docker-compose`.
+  - Typical run: `mise run ansible playbook setup-nas.yml --tag docker-compose`.
 - Other Docker roles run before it: `docker-services/traefik` (acme.json, logrotate, base middleware
   rules), `wireguard-client`, `filebrowser`.
 

@@ -2,7 +2,6 @@
 
 ## Mise
 
-All commands are preceded by mise run.
 Setup Reference: [shell-setup](https://mise.jdx.dev/shell-setup.html)
 
 - `mise install`
@@ -35,7 +34,7 @@ Three separate roots, each with its own state. Apply in this order:
   3. `tofu/netbird/`
 
 - inside each tofu folder: `tofu init -backend-config=garage.s3.tfbackend`
-- `tofu plan`
+- `mise run tofu plan`
 
 The Talos version and image schematic live in `tofu/modules/talos_image`, used by both
 `tofu/proxmox` and `tofu/talos/`. To upgrade Talos: change the version therethen follow apply order for proxmox and talos
@@ -49,7 +48,7 @@ Run these in `tofu/talos/`:
 
 ### Cluster bootstrap
 
-After `tofu apply` in `tofu/talos/` and exporting the kubeconfig, run `cluster-bootstrap.sh`. It
+After `mise run tofu apply` in `tofu/talos/` and exporting the kubeconfig, run `cluster-bootstrap.sh`. It
 installs Cilium and Argo CD from the versions and values in `k8s-apps/`, then creates the root
 application from `argocd/apps/homelab-app.yaml`. Needs `helm`, `kubectl` and `yq`.
 

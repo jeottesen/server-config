@@ -8,7 +8,7 @@
 # https://www.reinteractive.net/posts/167-ansible-real-life-good-practices
 #
 # File should be .git/hooks/pre-commit and executable
-# Run git-init.sh to accomplish this.
+# Run `mise run init` to accomplish this.
 FILES_PATTERN='.*vault.*\.*$|hosts\.ini|do_env\.sh'
 REQUIRED='ANSIBLE_VAULT'
 
