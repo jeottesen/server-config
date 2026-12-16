@@ -53,7 +53,7 @@ terraform.rc
 
 # Helm
 # Packaged Helm charts
-*.lock
+Chart.lock
 *.tgz
 *.tgz.prov
 

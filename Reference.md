@@ -6,6 +6,7 @@ All commands are preceded by mise run.
 Setup Reference: [shell-setup](https://mise.jdx.dev/shell-setup.html)
 
 - `mise install`
+- `uv sync`
 - `mise run init`
 
 ## rbw
@@ -13,14 +14,13 @@ Setup Reference: [shell-setup](https://mise.jdx.dev/shell-setup.html)
 mise uses rbw to get passwords from bitwarden
 
 - install deps: `sudo apt-get update && sudo apt-get install -y pinentry-curses`
-- install rbw: `mise use -g github:doy/rbw`
 
 ## Ansible
 
 Run everything from the `ansible/` folder.
 
-- Install the collections and roles: `ansible-galaxy install -r requirements.yml`
-- Initialize a server: `ansible-playbook setup-common.yml -l stormfront -e "ansible_user=debian" -k`
+- Install the collections and roles: `mise run ansible galaxy install -r requirements.yml`
+- Initialize a server: `mise run ansible playbook setup-common.yml -l stormfront -e "ansible_user=debian" -k`
 
 ### First time server setup
 

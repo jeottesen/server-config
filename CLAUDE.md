@@ -59,9 +59,9 @@ Structure: "app of apps" (official ArgoCD term) with one "wrapper chart" per app
   - Some hosts split extra vars into more files (`samba.yml`, `snapraid.yml`, `iptables.yml`, ...).
 - Templates and roles always use the plain name, never `vault_*` directly.
 - New secret = add `vault_x` to vault.yml and `x: "{{ vault_x }}"` to vars.yml.
-- The vault password file is `ansible/.vault-password` (gitignored, set in `ansible.cfg`).
+- The vault password file is set by the mise ansible wrapper from bitwarden using rbw.
 - Any file with "vault" in its path must be encrypted. The pre-commit hook in `.git-hooks/` checks
-  this; install it with `git-init.sh`. This includes whole files such as `files/<host>/vault/wg0.conf`.
+  this; install it with `mise run init`. This includes whole files such as `files/<host>/vault/wg0.conf`.
 - Shared defaults in `group_vars/all/vars.yml`:
   - `primary_user` uid/gid 1000;
   - `docker_user`/`docker_group` = primary user, `compose_puid`/`compose_guid` = 1000.
