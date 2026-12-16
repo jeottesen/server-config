@@ -2,6 +2,8 @@
 #MISE description="Unlock Bitwarden and run mise-managed Ansible with ephemeral Vault password"
 set -euo pipefail
 
+cd "${MISE_ORIGINAL_CWD:-$PWD}"
+
 rbw unlock
 rbw sync
 

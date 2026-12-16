@@ -2,6 +2,8 @@
 #MISE description="Unlock Bitwarden and run OpenTofu with ephemeral credentials"
 set -euo pipefail
 
+cd "${MISE_ORIGINAL_CWD:-$PWD}"
+
 rbw unlock
 rbw sync
 

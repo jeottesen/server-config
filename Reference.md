@@ -33,7 +33,7 @@ Three separate roots, each with its own state. Apply in this order:
   2. `tofu/talos/`
   3. `tofu/netbird/`
 
-- inside each tofu folder: `tofu init -backend-config=garage.s3.tfbackend`
+- inside each tofu folder: `mise run tofu init -backend-config=garage.s3.tfbackend`
 - `mise run tofu plan`
 
 The Talos version and image schematic live in `tofu/modules/talos_image`, used by both
@@ -43,8 +43,8 @@ The Talos version and image schematic live in `tofu/modules/talos_image`, used b
 
 Run these in `tofu/talos/`:
 
-- `tofu output -raw kubeconfig > ~/.kube/config`
-- `tofu output -raw talosconfig > ~/.talos/config`
+- `mise run tofu output -raw kubeconfig > ~/.kube/config`
+- `mise run tofu output -raw talosconfig > ~/.talos/config`
 
 ### Cluster bootstrap
 
