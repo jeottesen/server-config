@@ -7,7 +7,7 @@ description: Use before running anything heavy or on the GPU on this machine, su
 
 Run them in sibling containers (`CONTAINER_HOST` is the host user's rootless `podman.socket`; use `--userns=keep-id`, mount `/home/claude/workspace` at the same path). Never use `ulimit -v`.
 
-- **Run gate first:** check and start the job under the lock, with its labels, as described in the workspace instructions ("Heavy jobs: run gate and job log"). The commands below leave the labels and lock out for brevity.
+- **Run gate first:** check and start the job under the lock, with its labels (see "Run gate and job log" below). The commands here leave the labels and lock out for brevity.
 - Every job gets `--memory` with an equal `--memory-swap`, `--cpuset-cpus`, a time limit, and `--network=none` unless it needs the network. Size them for the job: measure first (`podman stats --no-stream`, `OOMKilled` in `podman inspect`) and set the next limit from the peak. Total across containers stays well inside RAM and 4 cores; at most two CPU solver jobs, on separate core pairs (`0,1` and `2,3`); no build alongside two solver jobs.
 - Needs the network: replace `--network=none` with `--network=pasta:-T,3128 -e HTTP_PROXY=http://127.0.0.1:3128 -e HTTPS_PROXY=http://127.0.0.1:3128 -e NO_PROXY=localhost,127.0.0.1,::1`.
 - Short jobs (minutes): synchronous `podman run --rm ...`.
@@ -24,3 +24,13 @@ Run them in sibling containers (`CONTAINER_HOST` is the host user's rootless `po
 - Only from a sibling container: `--device nvidia.com/gpu=all --security-opt=label=disable`. Quick check: `podman run --rm --device nvidia.com/gpu=all --security-opt=label=disable debian:trixie-slim nvidia-smi`.
 - One GPU container at a time. Check free VRAM first and size the problem to fit.
 - Pascal: build for `sm_61` (`CUDA_ARCH=61`), CUDA 12.x only (13 dropped Pascal), prefer float.
+
+## Run gate and job log
+
+Every session on this machine shares one CPU and one GPU, so solver runs, searches, CAD builds over a few minutes and other heavy jobs go through this gate. The limits above still apply; the gate only decides who goes first.
+
+- **Labels.** Each heavy job is a container with `--label overkill.holds.<r>=1` for EVERY resource it uses (`gpu`, `cpu-0-1`, `cpu-2-3`; a GPU job also holds its core pair), plus `--label overkill.resource=<its main resource: gpu if it uses the GPU, else its core pair> --label overkill.session=<team or session name> --label overkill.job=<job name>`. A label key holds one value, which is why each held resource gets its own `holds` key.
+- **Gate.** Check and start under one lock, so two sessions can't take the same resource: `flock /home/claude/workspace/.jobs/gate.lock sh -c '<check> && podman run -d ...'`. The check, for each resource the job needs: no running container holds it (`podman ps --filter label=overkill.holds.<r> -q` and, for jobs labelled before the `holds` labels, `podman ps --filter label=overkill.resource=<r> -q` are both empty), the limits above hold with the jobs already running, and at least 20 GB of disk stays free after the job's expected output (sim runs have filled the disk before). If the resource is busy, wait or queue the job in your plan; never stop, pause or touch another session's job.
+- **Job log.** When a job ends (in its `podman wait` trigger, or in recovery), append one JSON line to `/home/claude/workspace/.jobs/jobs.jsonl`: `ts_start`, `ts_end` (UTC), `session`, `job`, `resource`, `queue_wait_s`, `wall_s`, `peak_ram_mb`, `peak_vram_mb` (GPU jobs), `disk_written_mb`, `result` (`ok`, `failed`, `killed`, `oom`) and `note`. Read it to estimate a job before planning it.
+- **Approval.** A run inside a plan the owner approved needs no further OK. A run outside a plan needs a job-log entry and a note in the session's tracking issue or PR. Ask the owner first only for a GPU job over an hour or a job that would leave less than 20 GB of disk free.
+- A repo's own rules can be stricter (for example "ask before sims"); a project prompt the owner wrote can relax them for its task.

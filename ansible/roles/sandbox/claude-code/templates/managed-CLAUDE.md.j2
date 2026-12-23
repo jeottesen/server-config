@@ -13,6 +13,12 @@ Local Debian VM; Claude Code runs in a rootless Podman container (`claude-remote
 - Language runtimes and light CLIs: `mise` (never global `pip` / `npm` outside a venv or uv environment).
 - Heavy native stacks (CAD/mesh, slicers, CFD, CUDA: CadQuery, OpenCascade, manifold3d, OpenLB, Numba, PyTorch): sibling Podman containers. Don't modify `/etc` or system packages in the Claude container.
 
+## Container
+- Tools that only hosted cloud sessions have (adding repos, sending files or attachments to the chat, the cloud sandbox) don't exist here.
+- Only `/home/claude/workspace`, `~/.claude`, `~/.agents` and `~/.cache` survive a container restart. The scratchpad doesn't.
+- Only `/home/claude/workspace/worktrees/` is trusted for `mise` tasks and the quality hooks.
+- The host's podman can't see your scratchpad, so `podman run -v <scratchpad path>` fails with `statfs ... no such file or directory`. `podman build` contexts and `podman cp` do work from it. Put only what a container must mount with `-v` in `/home/claude/workspace/.scratch/<session-id>/` (a fresh UUID if your tool shows no session ID). Remove that folder when the task is done, and leave other sessions' folders alone.
+
 ## Heavy jobs
 Heavy or GPU work (solvers, searches, CAD or mesh builds, CUDA) only runs in a sibling Podman container with memory, CPU and time limits, never in this one. Load the `heavy-jobs` skill before starting any.
 
