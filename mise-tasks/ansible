@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Unlock Bitwarden and run mise-managed Ansible with ephemeral Vault password"
+#MISE raw_args=true
 set -euo pipefail
 
 cd "${MISE_ORIGINAL_CWD:-$PWD}"
