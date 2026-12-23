@@ -73,13 +73,13 @@
       {{ sandbox_nvidia_repo_list.content | regex_replace('deb https://', 'deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://') }}
 
 
-- name: Install NVIDIA Container Toolkit packages ({{ nvidia_container_toolkit_version | default('1.20.2-1') }})
+- name: Install NVIDIA Container Toolkit packages
   ansible.builtin.apt:
     name:
-      - "nvidia-container-toolkit={{ nvidia_container_toolkit_version | default('1.20.2-1') }}"
-      - "nvidia-container-toolkit-base={{ nvidia_container_toolkit_version | default('1.20.2-1') }}"
-      - "libnvidia-container-tools={{ nvidia_container_toolkit_version | default('1.20.2-1') }}"
-      - "libnvidia-container1={{ nvidia_container_toolkit_version | default('1.20.2-1') }}"
+      - nvidia-container-toolkit
+      - nvidia-container-toolkit-base
+      - libnvidia-container-tools
+      - libnvidia-container1
     state: present
     update_cache: true
 

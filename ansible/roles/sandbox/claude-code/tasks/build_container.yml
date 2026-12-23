@@ -7,6 +7,12 @@
     group: root
     mode: "0755"
 
+- name: Look up the newest Claude Code version in the apt channel
+  ansible.builtin.uri:
+    url: "https://downloads.claude.ai/claude-code/apt/{{ sandbox_claude_code_channel }}/dists/{{ sandbox_claude_code_channel }}/main/binary-amd64/Packages"
+    return_content: true
+  register: sandbox_claude_apt_index
+
 - name: Render build context files into /etc/claude-code/build
   ansible.builtin.template:
     src: "{{ item.src }}"
@@ -20,6 +26,7 @@
     - { src: "post-edit.sh.j2", dest: "post-edit.sh" }
     - { src: "stop-check.sh.j2", dest: "stop-check.sh" }
     - { src: "managed-settings.json.j2", dest: "managed-settings.json" }
+    - { src: "heavy-jobs-SKILL.md.j2", dest: "heavy-jobs-SKILL.md" }
     - { src: "gitconfig.j2", dest: "gitconfig" }
   register: sandbox_claude_build_context
 

@@ -1,8 +1,8 @@
 FROM debian:trixie-slim
 
 ARG DEBIAN_FRONTEND=noninteractive
-# Optional rollback pin: an apt version string (see `apt-cache madison claude-code`)
-ARG CLAUDE_CODE_VERSION=""
+# Set by the role; a new version also invalidates the cached install layer below
+ARG CLAUDE_CODE_VERSION="{{ sandbox_claude_code_version }}"
 ARG CLAUDE_KEY_FP="{{ sandbox_claude_code_key_fingerprint }}"
 
 # Add the signed Claude Code and mise apt repos, then install everything in one layer.
@@ -27,6 +27,7 @@ RUN groupadd -g {{ sandbox_user_gid | default(1001) }} {{ sandbox_user }} && \
 
 # Bake in managed Claude policies, hooks and system gitconfig
 COPY --chmod=0644 managed-CLAUDE.md /etc/claude-code/CLAUDE.md
+COPY --chmod=0644 heavy-jobs-SKILL.md /etc/claude-code/.claude/skills/heavy-jobs/SKILL.md
 COPY --chmod=0644 managed-settings.json /etc/claude-code/managed-settings.json
 COPY --chmod=0755 post-edit.sh stop-check.sh /etc/claude-code/hooks/
 COPY --chmod=0644 gitconfig /etc/gitconfig

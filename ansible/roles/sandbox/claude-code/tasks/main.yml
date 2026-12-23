@@ -40,6 +40,7 @@
       - fuse-overlayfs
       - uidmap
       - systemd-oomd
+      - git
     state: present
     update_cache: true
 
@@ -66,6 +67,7 @@
     - .config/containers
     - .config/containers/systemd
     - .config/systemd/user/podman.service.d
+    - .agents
 
 - name: Create workspace directories
   ansible.builtin.file:
@@ -79,13 +81,27 @@
     - "{{ sandbox_claude_code_workspace }}/repos"
     - "{{ sandbox_claude_code_workspace }}/worktrees"
 
-- name: Install workspace CLAUDE.md
-  ansible.builtin.template:
-    src: workspace-CLAUDE.md.j2
-    dest: "{{ sandbox_claude_code_workspace }}/CLAUDE.md"
-    owner: "{{ sandbox_user }}"
-    group: "{{ sandbox_user }}"
-    mode: "0644"
+- name: Check out agent-workspace
+  become: true
+  become_user: "{{ sandbox_user }}"
+  environment:
+    HTTPS_PROXY: "http://{{ sandbox_proxy_host }}:{{ sandbox_proxy_port }}"
+  ansible.builtin.git:
+    repo: "{{ sandbox_agent_workspace_repo }}"
+    dest: "{{ sandbox_agent_workspace_dir }}"
+    version: "{{ sandbox_agent_workspace_version }}"
+
+# Refuses to overwrite: fails if a live file differs from the repo or links elsewhere
+- name: Link workspace instructions and skills
+  become: true
+  become_user: "{{ sandbox_user }}"
+  environment:
+    AGENT_WORKSPACE_DIR: "{{ sandbox_claude_code_workspace }}"
+  ansible.builtin.command:
+    cmd: "{{ sandbox_agent_workspace_dir }}/scripts/link.sh"
+    chdir: "{{ sandbox_agent_workspace_dir }}"
+  register: sandbox_agent_workspace_links
+  changed_when: "'linked ' in sandbox_agent_workspace_links.stdout"
 
 - name: Podman create sandbox
   ansible.builtin.import_tasks: build_container.yml
@@ -152,3 +168,28 @@
     daemon_reload: true
     state: started
   when: sandbox_claude_code_remote_control
+
+# Handlers normally run after the last task. Restart Remote Control now, so the
+# old container no longer holds the previous image.
+- name: Apply pending restarts before cleaning up images
+  ansible.builtin.meta: flush_handlers
+
+# Untagged images only. Never add --all: it would also delete the sandbox user's
+# tagged project images whenever no container is using them.
+- name: Remove old untagged images from system Podman storage
+  ansible.builtin.command:
+    cmd: podman image prune --force
+    chdir: /tmp
+  register: sandbox_root_image_prune
+  changed_when: sandbox_root_image_prune.stdout | length > 0
+
+- name: Remove old untagged images from {{ sandbox_user }}'s Podman storage
+  become: true
+  become_user: "{{ sandbox_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ sandbox_user_info.uid }}"
+  ansible.builtin.command:
+    cmd: podman image prune --force
+    chdir: /tmp
+  register: sandbox_user_image_prune
+  changed_when: sandbox_user_image_prune.stdout | length > 0

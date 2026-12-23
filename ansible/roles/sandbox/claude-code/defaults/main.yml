@@ -2,6 +2,9 @@
 # apt channel: stable (about a week behind, skips bad releases) or latest
 sandbox_claude_code_channel: stable
 sandbox_claude_code_key_fingerprint: 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE
+# Newest version in the channel; a new release rebuilds the image. Override to pin or roll back.
+sandbox_claude_code_version: "{{ sandbox_claude_apt_index.content | regex_findall('(?m)^Version: (.+)$') | community.general.version_sort | last }}"
+
 
 # Extra apt packages Claude Code itself needs (the key check's gnupg is handled in the Containerfile)
 sandbox_claude_code_packages: []
@@ -19,3 +22,8 @@ sandbox_claude_code_workspace: "/home/{{ sandbox_user }}/{{ sandbox_claude_code_
 # Run `claude remote-control` as a systemd service
 sandbox_claude_code_remote_control: false
 sandbox_claude_code_remote_control_name: "{{ inventory_hostname }}"
+
+# Workspace instructions and general skills; the repo's scripts/link.sh links them into place
+sandbox_agent_workspace_repo: https://github.com/jeottesen/agent-workspace.git
+sandbox_agent_workspace_version: main
+sandbox_agent_workspace_dir: "{{ sandbox_claude_code_workspace }}/repos/agent-workspace"
